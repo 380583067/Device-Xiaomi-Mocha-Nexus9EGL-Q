@@ -1,0 +1,49 @@
+diff --git a/ui/build/paths/config.go b/ui/build/paths/config.go
+index feee6b5..a31c52f 100644
+--- a/ui/build/paths/config.go
++++ b/ui/build/paths/config.go
+@@ -121,20 +121,30 @@ var Configuration = map[string]PathConfig{
+ 	"zip":      Allowed,
+ 	"zipinfo":  Allowed,
+ 
+-	// Host toolchain is removed. In-tree toolchain should be used instead.
+-	// GCC also can't find cc1 with this implementation.
+-	"ar":         Forbidden,
+-	"arm-linux-androidkernel-as":         Forbidden,
+-	"arm-linux-androidkernel-ld":         Forbidden,
+-	"as":         Forbidden,
+-	"cc":         Forbidden,
+-	"clang":      Forbidden,
+-	"clang++":    Forbidden,
+-	"gcc":        Forbidden,
+-	"g++":        Forbidden,
+-	"ld":         Forbidden,
+-	"ld.bfd":     Forbidden,
+-	"ld.gold":    Forbidden,
++	// Host toolchain: allow system gcc/binutils for legacy kernel builds
++	// (prebuilt glibc2.17 toolchain cannot link against modern host glibc).
++	"ar":         Allowed,
++	"arm-linux-androidkernel-as":         Allowed,
++	"arm-linux-androidkernel-ld":         Allowed,
++	"as":         Allowed,
++	"cc":         Allowed,
++	"clang":      Allowed,
++	"clang++":    Allowed,
++	"gcc":        Allowed,
++	"g++":        Allowed,
++	"ld":         Allowed,
++	"ld.bfd":     Allowed,
++	"ld.gold":    Allowed,
++	"x86_64-linux-gnu-as":   Allowed,
++	"x86_64-linux-gnu-ld":   Allowed,
++	"x86_64-linux-gnu-gcc":  Allowed,
++	"x86_64-linux-gnu-g++":  Allowed,
++	"x86_64-linux-gnu-ar":   Allowed,
++	"x86_64-linux-gnu-nm":   Allowed,
++	"x86_64-linux-gnu-objcopy": Allowed,
++	"x86_64-linux-gnu-objdump": Allowed,
++	"x86_64-linux-gnu-ranlib":  Allowed,
++	"x86_64-linux-gnu-strip":   Allowed,
+ 
+ 	// On Linux we'll use the toybox versions of these instead.
+ 	"basename":  LinuxOnlyPrebuilt,

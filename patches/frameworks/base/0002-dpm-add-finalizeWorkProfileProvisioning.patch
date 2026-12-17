@@ -1,0 +1,113 @@
+diff --git a/core/java/android/app/admin/DevicePolicyManager.java b/core/java/android/app/admin/DevicePolicyManager.java
+index 2283aa6b42c..08e6ff318fb 100644
+--- a/core/java/android/app/admin/DevicePolicyManager.java
++++ b/core/java/android/app/admin/DevicePolicyManager.java
+@@ -19,6 +19,7 @@ package android.app.admin;
+ import static com.android.internal.util.function.pooled.PooledLambda.obtainMessage;
+ 
+ import android.Manifest.permission;
++import android.accounts.Account;
+ import android.annotation.CallbackExecutor;
+ import android.annotation.ColorInt;
+ import android.annotation.IntDef;
+@@ -151,6 +152,26 @@ public class DevicePolicyManager {
+         this(context, service, false);
+     }
+ 
++    /**
++     * Called when a managed profile has been provisioned.
++     *
++     * @throws SecurityException if the caller does not hold
++     * {@link android.Manifest.permission#MANAGE_PROFILE_AND_DEVICE_OWNERS}.
++     * @hide
++     */
++    @RequiresPermission(android.Manifest.permission.MANAGE_PROFILE_AND_DEVICE_OWNERS)
++    public void finalizeWorkProfileProvisioning(
++            @NonNull UserHandle managedProfileUser, @Nullable Account migratedAccount) {
++        if (mService == null) {
++            throw new IllegalStateException("Could not find DevicePolicyManagerService");
++        }
++        try {
++            mService.finalizeWorkProfileProvisioning(managedProfileUser, migratedAccount);
++        } catch (RemoteException e) {
++            throw e.rethrowFromSystemServer();
++        }
++    }
++
+     /** @hide */
+     @VisibleForTesting
+     protected DevicePolicyManager(Context context, IDevicePolicyManager service,
+diff --git a/core/java/android/app/admin/IDevicePolicyManager.aidl b/core/java/android/app/admin/IDevicePolicyManager.aidl
+index 9a3d44395ec..6eee71dc817 100644
+--- a/core/java/android/app/admin/IDevicePolicyManager.aidl
++++ b/core/java/android/app/admin/IDevicePolicyManager.aidl
+@@ -30,6 +30,7 @@ import android.content.IntentFilter;
+ import android.content.pm.IPackageDataObserver;
+ import android.content.pm.ParceledListSlice;
+ import android.content.pm.StringParceledListSlice;
++import android.accounts.Account;
+ import android.graphics.Bitmap;
+ import android.net.ProxyInfo;
+ import android.net.Uri;
+@@ -231,6 +232,9 @@ interface IDevicePolicyManager {
+     boolean isApplicationHidden(in ComponentName admin, in String callerPackage, in String packageName);
+ 
+     UserHandle createAndManageUser(in ComponentName who, in String name, in ComponentName profileOwner, in PersistableBundle adminExtras, in int flags);
++
++    void finalizeWorkProfileProvisioning(in UserHandle managedProfileUser, in Account migratedAccount);
++
+     boolean removeUser(in ComponentName who, in UserHandle userHandle);
+     boolean switchUser(in ComponentName who, in UserHandle userHandle);
+     int startUserInBackground(in ComponentName who, in UserHandle userHandle);
+diff --git a/services/devicepolicy/java/com/android/server/devicepolicy/DevicePolicyManagerService.java b/services/devicepolicy/java/com/android/server/devicepolicy/DevicePolicyManagerService.java
+index 0b7e189056a..3b175be446a 100644
+--- a/services/devicepolicy/java/com/android/server/devicepolicy/DevicePolicyManagerService.java
++++ b/services/devicepolicy/java/com/android/server/devicepolicy/DevicePolicyManagerService.java
+@@ -21,7 +21,9 @@ import static android.Manifest.permission.MANAGE_CA_CERTIFICATES;
+ import static android.Manifest.permission.REQUEST_PASSWORD_COMPLEXITY;
+ import static android.app.ActivityManager.LOCK_TASK_MODE_NONE;
+ import static android.app.admin.DeviceAdminReceiver.EXTRA_TRANSFER_OWNERSHIP_ADMIN_EXTRAS_BUNDLE;
++import static android.app.admin.DevicePolicyManager.ACTION_MANAGED_PROFILE_PROVISIONED;
+ import static android.app.admin.DevicePolicyManager.ACTION_PROVISION_MANAGED_USER;
++import static android.app.admin.DevicePolicyManager.EXTRA_PROVISIONING_ACCOUNT_TO_MIGRATE;
+ import static android.app.admin.DevicePolicyManager.CODE_ACCOUNTS_NOT_EMPTY;
+ import static android.app.admin.DevicePolicyManager.CODE_ADD_MANAGED_PROFILE_DISALLOWED;
+ import static android.app.admin.DevicePolicyManager.CODE_CANNOT_ADD_MANAGED_PROFILE;
+@@ -9787,6 +9789,37 @@ public class DevicePolicyManagerService extends BaseIDevicePolicyManager {
+         }
+     }
+ 
++    @Override
++    public void finalizeWorkProfileProvisioning(UserHandle managedProfileUser,
++            Account migratedAccount) {
++        if (mContext.checkCallingOrSelfPermission(permission.MANAGE_PROFILE_AND_DEVICE_OWNERS)
++                != PackageManager.PERMISSION_GRANTED) {
++            throw new SecurityException("Calling identity is not authorized");
++        }
++
++        if (!isManagedProfile(managedProfileUser.getIdentifier())) {
++            throw new IllegalStateException("Given user is not a managed profile");
++        }
++        ComponentName profileOwnerComponent =
++                mOwners.getProfileOwnerComponent(managedProfileUser.getIdentifier());
++        if (profileOwnerComponent == null) {
++            throw new IllegalStateException("There is no profile owner on the given profile");
++        }
++        Intent primaryProfileSuccessIntent = new Intent(ACTION_MANAGED_PROFILE_PROVISIONED);
++        primaryProfileSuccessIntent.setPackage(profileOwnerComponent.getPackageName());
++        primaryProfileSuccessIntent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES
++                | Intent.FLAG_RECEIVER_FOREGROUND);
++        primaryProfileSuccessIntent.putExtra(Intent.EXTRA_USER, managedProfileUser);
++
++        if (migratedAccount != null) {
++            primaryProfileSuccessIntent.putExtra(EXTRA_PROVISIONING_ACCOUNT_TO_MIGRATE,
++                    migratedAccount);
++        }
++
++        mContext.sendBroadcastAsUser(primaryProfileSuccessIntent,
++                UserHandle.of(getProfileParentId(managedProfileUser.getIdentifier())));
++    }
++
+     @Override
+     public boolean removeUser(ComponentName who, UserHandle userHandle) {
+         Preconditions.checkNotNull(who, "ComponentName is null");

@@ -1,5 +1,5 @@
 diff --git a/libcutils/fs_config.cpp b/libcutils/fs_config.cpp
-index 27e450bee..8a4682607 100644
+index a5f4f0e..a44845f 100644
 --- a/libcutils/fs_config.cpp
 +++ b/libcutils/fs_config.cpp
 @@ -197,7 +197,7 @@ static const struct fs_path_config android_files[] = {

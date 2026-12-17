@@ -1,0 +1,21 @@
+diff --git a/apexer/apexer.py b/apexer/apexer.py
+index e57e269..b34f829 100644
+--- a/apexer/apexer.py
++++ b/apexer/apexer.py
+@@ -93,6 +93,16 @@ def RunCommand(cmd, verbose=False, env=None):
+   env = env or {}
+   env.update(os.environ.copy())
+ 
++  # Use the mke2fs.conf bundled with the build tools instead of the host
++  # /etc/mke2fs.conf, whose newer defaults (e.g. orphan_file) are rejected
++  # by the prebuilt mke2fs.
++  if tool_path_list and cmd[0] == 'mke2fs':
++    for path in tool_path_list:
++      conf = os.path.join(path, 'mke2fs.conf')
++      if os.path.exists(conf):
++        env['MKE2FS_CONFIG'] = conf
++        break
++
+   cmd[0] = FindBinaryPath(cmd[0])
+ 
+   if verbose:

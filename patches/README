@@ -1,5 +1,41 @@
-This is patch directory
+# mocha crDroid 10 patch set (crdroid-10)
 
-cd WORKING_DIR
-sh device/xiaomi/mocha/patches/install.sh
-sh device/xiaomi/mocha/patches/uninstall.sh
+Compatibility patches adapting crDroid 10 (Android 10) to the legacy NVIDIA
+Tegra K1 (loki / Xiaomi Mi Pad 1 "mocha") device, its old 3.10 kernel and the
+lineage-17.1 based device tree.
+
+# mocha crDroid 10 补丁集 (crdroid-10)
+
+用于让 crDroid 10 (Android 10) 源码兼容老内核 (NVIDIA Tegra K1 3.10) 与
+lineage-17.1 设备树的补丁集合。
+
+## Usage / 用法 (from the build root / 在编译根目录执行)
+
+```sh
+sh device/xiaomi/mocha/patches/check.sh      # dry-run check / 仅检查
+sh device/xiaomi/mocha/patches/install.sh    # apply all / 全部安装
+sh device/xiaomi/mocha/patches/uninstall.sh  # reverse all / 全部卸载
+```
+
+## Categories / 分类
+
+| Directory | Repo | Purpose |
+|---|---|---|
+| bionic/libm | bionic/libm | expose ARM libm map symbols needed by legacy NVidia blobs / 暴露老 nvidia 库需要的 libm 符号 |
+| build/soong | build/soong | allow host gcc/binutils in the soong PATH tool check / 允许内核构建使用系统 gcc |
+| frameworks/av | frameworks/av | legacy SoftwareRenderer color conversion / 老平台软件渲染颜色转换 |
+| frameworks/base | frameworks/base | WMS animation scales, DPM finalizeWorkProfileProvisioning, IMms calling-user, GLSurfaceView alpha / 动画默认关闭、DPM、IMms、EGL alpha 兼容 |
+| frameworks/native | frameworks/native | SurfaceFlinger optional HWC disable + libui fixes / SurfaceFlinger 可禁用 HWC |
+| hardware/interfaces | hardware/interfaces | hwc2on1adapter client-target acquire fence leak / HWC2 围栏泄漏修复 |
+| kernel/xiaomi/mocha | kernel (3.10) | host tool build fixes for modern gcc / 内核 host 工具新 gcc 兼容 |
+| system/apex/apexer | system/apex | apexer uses bundled mke2fs.conf (host glibc too new) / APEX 打包兼容 |
+| system/core | system/core | su file mode for adb root / su 权限 |
+| system/extras | system/extras | su daemon mode / su 守护模式 |
+| vendor/lineage | vendor/lineage | kernel HOSTCC falls back to system gcc / 内核 HOSTCC 使用系统 gcc |
+
+All patches are plain `git apply` diffs generated from the tested
+crdroid-10 tree state. Local comments are in Chinese; commit messages are
+English.
+
+所有补丁均为纯 `git apply` diff，来自已测试通过的 crdroid-10 源码状态。
+本地注释保留中文，提交说明使用英文。
