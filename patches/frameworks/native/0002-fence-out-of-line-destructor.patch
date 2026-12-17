@@ -1,0 +1,13 @@
+diff --git a/libs/ui/Fence.cpp b/libs/ui/Fence.cpp
+index 4ce891e..2124ed8 100644
+--- a/libs/ui/Fence.cpp
++++ b/libs/ui/Fence.cpp
+@@ -182,4 +182,8 @@ status_t Fence::unflatten(void const*& buffer, size_t& size, int const*& fds, si
+     return NO_ERROR;
+ }
+ 
++// Out-of-line destructor: older vendor camera HALs reference the dtor symbols
++// that existed while ~Fence() was non-inline.
++Fence::~Fence() = default;
++
+ } // namespace android

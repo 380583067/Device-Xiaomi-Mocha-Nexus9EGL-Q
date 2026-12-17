@@ -34,18 +34,18 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 # Graphics
 PRODUCT_PROPERTY_OVERRIDES += \
-    ro.opengles.version=196609 \
+    ro.opengles.version=196610 \
     ro.sf.lcd_density=320 \
     persist.sys.display_resolution=1536x2048 \
-    persist.tegra.compositor=surfaceflinger \
-    persist.tegra.decompression=cde-client \
+    persist.tegra.compositor=glcomposer \
+    persist.tegra.compression=0 \
+    persist.tegra.decompression=disabled \
     ro.surface_flinger.use_frame_rate_api=false \
     debug.sf.latch_unsignaled=1 \
     debug.sf.disable_backpressure=1 \
     ro.input.noresample=1 \
     ro.zygote.disable_gl_preload=true \
     persist.vendor.tegra.composite.policy=composite-yuv \
-    debug.hwc.force_gpu=1 \
     persist.sys.ui.hw=false \
     debug.hwui.use_buffer_age=false \
     debug.hwui.renderer=opengl \

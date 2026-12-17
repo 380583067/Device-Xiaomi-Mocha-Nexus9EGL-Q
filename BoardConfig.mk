@@ -53,12 +53,12 @@ TARGET_SCREEN_WIDTH := 1536
 TARGET_BOOTANIMATION_HALF_RES := true
 
 # Camera
-#TARGET_HAS_LEGACY_CAMERA_HAL1 := true
-#TARGET_NEEDS_PLATFORM_TEXT_RELOCATIONS := true
+TARGET_HAS_LEGACY_CAMERA_HAL1 := true
+TARGET_NEEDS_PLATFORM_TEXT_RELOCATIONS := true
 
-#TARGET_PROCESS_SDK_VERSION_OVERRIDE := \
-#    /system/bin/mediaserver=22 \
-#    /system/vendor/bin/hw/android.hardware.camera.provider@2.4-service=22
+TARGET_PROCESS_SDK_VERSION_OVERRIDE := \
+    /system/bin/mediaserver=22 \
+    /system/vendor/bin/hw/android.hardware.camera.provider@2.4-service=22
 
 # dexpre-opt
 ifeq ($(HOST_OS),linux)
@@ -187,6 +187,7 @@ BOARD_SEPOLICY_DIRS += $(LOCAL_PATH)/sepolicy/mocha \
 # SHIMS
 TARGET_LD_SHIM_LIBS := \
     /system/vendor/lib/hw/hwcomposer.tegra.so|libshim_camera.so \
+    /system/lib/hw/camera.tegra.so|libshim_camera.so \
     /system/vendor/lib/libnvgr.so|libshim_atomic.so
 
 # ThermalHAL

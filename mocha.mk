@@ -151,6 +151,12 @@ PRODUCT_PACKAGES += \
     libshim_atomic \
     libshim_camera
 
+# Camera (legacy HAL1 camera.vendor.tegra wrapped into HIDL for cameraserver)
+PRODUCT_PACKAGES += \
+    android.hardware.camera.provider@2.4-impl \
+    android.hardware.camera.provider@2.4-service \
+    libpowerservice_client
+
 # Health HAL
 PRODUCT_PACKAGES += \
     android.hardware.health@2.0-impl \
