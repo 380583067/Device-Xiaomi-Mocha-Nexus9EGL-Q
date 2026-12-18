@@ -104,4 +104,40 @@ int NvRmSyncCreateFromSyncpointsWithAttr(int a, int b, int c, int d) {
 int NvRmSyncCreateFromFdWithAttr(int a, int b, int c, int d) {
     return 0;
 }
+
+// The legacy HWC and camera HAL still reference the KitKat-era GraphicBuffer
+// constructor (without layer count / usage64) and the parameterless
+// DisplayEventReceiver constructor. Forward to their modern forms.
+void _ZN7android13GraphicBufferC1EjjijjjP13native_handleb(
+        const native_handle_t* handle,
+        android::GraphicBuffer::HandleWrapMethod method,
+        uint32_t width,
+        uint32_t height,
+        int format,
+        uint32_t layerCount,
+        uint64_t usage,
+        uint32_t stride);
+
+void _ZN7android13GraphicBufferC1EjjijjP13native_handleb(
+        uint32_t inWidth,
+        uint32_t inHeight,
+        int inFormat,
+        uint32_t inUsage,
+        uint32_t inStride,
+        native_handle_t* inHandle,
+        bool keepOwnership) {
+    android::GraphicBuffer::HandleWrapMethod inMethod =
+        (keepOwnership ? android::GraphicBuffer::TAKE_HANDLE : android::GraphicBuffer::WRAP_HANDLE);
+    _ZN7android13GraphicBufferC1EjjijjjP13native_handleb(inHandle, inMethod, inWidth, inHeight,
+        inFormat, static_cast<uint32_t>(1), static_cast<uint64_t>(inUsage), inStride);
+}
+
+void _ZN7android20DisplayEventReceiverC1ENS_16ISurfaceComposer11VsyncSourceE();
+
+// 原版实现即空操作：旧的无参 DisplayEventReceiver 构造仅被旧 blob 引用，
+// 调用方不依赖其行为。保持空函数体。
+// The original shim kept this an empty body: the parameterless ctor is
+// referenced by the legacy blobs but its behaviour is not relied upon.
+void _ZN7android20DisplayEventReceiverC1Ev() {
+}
 }

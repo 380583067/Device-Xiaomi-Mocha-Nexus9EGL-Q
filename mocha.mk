@@ -29,10 +29,10 @@ PRODUCT_COPY_FILES += \
 
 # Audio
 PRODUCT_PACKAGES += \
-    android.hardware.audio@2.0 \
-    android.hardware.audio@2.0-impl \
+    android.hardware.audio@5.0-impl \
+    android.hardware.audio@2.0-service \
     android.hardware.soundtrigger@2.0-impl \
-    android.hardware.audio.effect@2.0-impl \
+    android.hardware.audio.effect@5.0-impl \
     audio.a2dp.default \
     audio.usb.default \
     audio.r_submix.default \
@@ -157,9 +157,8 @@ PRODUCT_PACKAGES += \
     android.hardware.camera.provider@2.4-service \
     libpowerservice_client
 
-# Health HAL
+# Health HAL (generic service reads sysfs; overrides healthd)
 PRODUCT_PACKAGES += \
-    android.hardware.health@2.0-impl \
     android.hardware.health@2.0-service
 
 # HIDL
@@ -179,18 +178,16 @@ PRODUCT_PACKAGES += \
     tegra-kbc.kl \
     Vendor_0955_Product_7210.kl
 
-# Keymaster
+# Keymaster (4.0 software: the interface Q was written against)
 PRODUCT_PACKAGES += \
-    android.hardware.keymaster@3.0-impl \
-    android.hardware.keymaster@3.0-service
+    android.hardware.keymaster@4.0-service
 
 PRODUCT_COPY_FILES += \
     prebuilts/vndk/v27/arm/arch-arm-armv7-a-neon/shared/vndk-core/libprotobuf-cpp-full.so:$(TARGET_COPY_OUT_VENDOR)/lib/libprotobuf-cpp-full-v29.so
 
-# Light
+# Light (hidl/light: 2.0-service.mocha)
 PRODUCT_PACKAGES += \
-	android.hardware.light@2.0-impl \
-    android.hardware.light@2.0-service
+    android.hardware.light@2.0-service.mocha
 
 # Media_omx config
 PRODUCT_PACKAGES += \
@@ -275,10 +272,9 @@ PRODUCT_CHARACTERISTICS := tablet
 PRODUCT_PACKAGES += \
     nvphsd.conf
 
-# Power
+# Power (hidl/power: 1.3-service.mocha)
 PRODUCT_PACKAGES += \
-    android.hardware.power@1.0-impl \
-    android.hardware.power@1.0-service \
+    android.hardware.power@1.3-service.mocha \
 
 # Ramdisk
 PRODUCT_PACKAGES += \
@@ -315,13 +311,15 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/sensors/_hals.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/_hals.conf
 
+# HIDL mocha services (light/power/vibrator/livedisplay/touch/sensors/usb gadget)
+$(call inherit-product, $(LOCAL_PATH)/hidl/hidl.mk)
+
 # System properties
 -include $(LOCAL_PATH)/system_prop.mk
 
-# Thermal
+# Thermal (hardware/nvidia/thermal: the nvidia service)
 PRODUCT_PACKAGES += \
-    android.hardware.thermal@1.0-impl \
-    android.hardware.thermal@1.0-service \
+    android.hardware.thermal@1.0-service-nvidia \
     thermalhal.tn8.xml
 
 # TimeKeep
@@ -345,10 +343,9 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.secure=0 \
     ro.debuggable=1
 
-# Vibrator
+# Vibrator (hidl/vibrator: 1.3-service.mocha)
 PRODUCT_PACKAGES += \
-	android.hardware.vibrator@1.0-impl \
-    android.hardware.vibrator@1.0-service
+    android.hardware.vibrator@1.3-service.mocha
 
 # Vendor seccomp policy files for media components:
 PRODUCT_COPY_FILES += \

@@ -185,6 +185,8 @@ BOARD_SEPOLICY_DIRS += $(LOCAL_PATH)/sepolicy/mocha \
                        $(LOCAL_PATH)/sepolicy/common
                       
 # SHIMS
+# The blob hwcomposer needs the old GraphicBuffer ctor; the legacy camera HAL
+# needs it plus the removed A10 symbols (see shims/camera_shim.cpp).
 TARGET_LD_SHIM_LIBS := \
     /system/vendor/lib/hw/hwcomposer.tegra.so|libshim_camera.so \
     /system/lib/hw/camera.tegra.so|libshim_camera.so \
